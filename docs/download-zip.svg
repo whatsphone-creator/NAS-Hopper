@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="214" height="48" viewBox="0 0 214 48">
+  <title>Download ZIP for Windows x64</title>
+  <rect x=".5" y=".5" width="213" height="47" rx="10" fill="#242c36" stroke="#526071"/>
+  <g fill="none" stroke="#92e2c3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 15h18v5H15zM17 20v13h14V20M22 25h4"/>
+  </g>
+  <text x="47" y="30" fill="#f2f6fa" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="600">Download ZIP</text>
+  <rect x="166" y="13" width="36" height="22" rx="5" fill="#384655"/>
+  <text x="184" y="29" fill="#dbe8f4" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="600">x64</text>
+</svg>

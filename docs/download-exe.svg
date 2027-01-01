@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="214" height="48" viewBox="0 0 214 48">
+  <title>Download EXE for Windows x64</title>
+  <rect width="214" height="48" rx="10" fill="#245cb2"/>
+  <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 14v13m-6-5 6 6 6-6M15 29v4h18v-4"/>
+  </g>
+  <text x="46" y="30" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="600">Download EXE</text>
+  <rect x="166" y="13" width="36" height="22" rx="5" fill="#17498e"/>
+  <text x="184" y="29" fill="#e9f2ff" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="600">x64</text>
+</svg>
