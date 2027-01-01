@@ -100,6 +100,6 @@ When reporting an issue, include your Windows version and the steps to reproduce
 
 NAS Hopper is an independent Windows app under the [MIT license](LICENSE). [rclone](https://rclone.org/) and [WinFsp](https://winfsp.dev/) are installed separately under their own licenses.
 
-We have submitted an application to [SignPath Foundation](https://signpath.org/). It has not been approved, and version 1.0.0 remains unsigned. See the [Code signing policy](CODE_SIGNING.md) for the proposed process and maintainer roles.
+Version 1.0.0 is unsigned. The project's application to [SignPath Foundation](https://signpath.org/) was not approved, and no signing certificate is in place. See the [Code signing policy](CODE_SIGNING.md) for the proposed process and maintainer roles.
 
 [Windows build and tests](https://github.com/whatsphone-creator/NAS-Hopper/actions/workflows/windows.yml) · [Privacy policy](PRIVACY.md) · [Uninstall](docs/guide.md#uninstall)
