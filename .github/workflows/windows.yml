@@ -55,7 +55,7 @@ jobs:
           Expand-Archive -LiteralPath "$tools\rclone.zip" -DestinationPath $tools
           $setup=Start-Process msiexec.exe -ArgumentList "/i `"$tools\winfsp.msi`" /qn /norestart" -Wait -PassThru
           if($setup.ExitCode -notin 0,3010){throw "WinFsp setup returned $($setup.ExitCode)"}
-          .\Test-Mount.ps1 -RclonePath "$tools\rclone-v1.75.1-windows-amd64\rclone.exe"
+          .\Test-Mount.ps1 -RclonePath "$tools\rclone-v1.75.1-windows-amd64\rclone.exe" -TrustCertificate
       - name: Test WebDAV and local cache handling
         run: .\Test-Offline.ps1
       - name: Validate Windows metadata and compare all distribution packages

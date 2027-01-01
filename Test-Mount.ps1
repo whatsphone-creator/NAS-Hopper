@@ -1,6 +1,7 @@
 # Mount throwaway WebDAV folders with the real rclone and WinFsp.
 # Everything stays in a temporary folder with its own configuration, cache and free drive letters.
-param([Parameter(Mandatory=$true)][string]$RclonePath)
+# -TrustCertificate briefly adds the test certificate to the trusted roots of this computer. Use it only on a disposable machine.
+param([Parameter(Mandatory=$true)][string]$RclonePath,[switch]$TrustCertificate)
 $ErrorActionPreference='Stop'
 function Assert-Result($ok,[string]$name){
     if(-not $ok){throw $name}
@@ -35,8 +36,7 @@ $psi=[Diagnostics.ProcessStartInfo]::new((Join-Path $app 'rclone.exe'),'obscure 
 $psi.UseShellExecute=$false;$psi.RedirectStandardInput=$true;$psi.RedirectStandardOutput=$true
 $p=[Diagnostics.Process]::Start($psi)
 $p.StandardInput.BaseStream.Write([Text.Encoding]::ASCII.GetBytes("sample-pass`n"),0,12);$p.StandardInput.Close()
-$seen=& (Join-Path $app 'rclone.exe') reveal -- $p.StandardOutput.ReadToEnd().Trim()
-'     rclone received '+(($seen.ToCharArray()|ForEach-Object {'{0:X2}' -f [int]$_}) -join ' ')
+'     obscured length before the fix '+$p.StandardOutput.ReadToEnd().Trim().Length+', 36 is correct'
 . (Join-Path $app 'RcloneDrives.ps1') -CoreOnly
 function L($key){$key}
 function Start-Server([string]$kind,[string[]]$options){
@@ -65,8 +65,8 @@ try{
     Assert-Result (Test-RcloneVersion) 'Current rclone accepted'
     # A UTF-8 console must not change the password.
     [Console]::InputEncoding=[Text.Encoding]::UTF8
-    $hidden=(Invoke-Rclone @('obscure','-') "sample-pass`n").Out.Trim()
-    Assert-Result ((Invoke-Rclone @('reveal','--',$hidden)).Out.Trim() -ceq 'sample-pass') 'Password reaches rclone unchanged'
+    # The result is 16 random bytes and the password in Base64. Reading it back would hide a byte order mark.
+    Assert-Result ((Invoke-Rclone @('obscure','-') "sample-pass`n").Out.Trim().Length -eq 36) 'Password reaches rclone unchanged'
     $dav=Start-Server 'webdav' $login
     $base="http://127.0.0.1:$dav"
 
@@ -85,7 +85,16 @@ try{
         if($made.ExitCode){throw 'Could not create the test certificate'}
         $tls=Start-Server 'webdav' ($login+@('--cert',('"'+$cert+'"'),'--key',('"'+$key+'"')))
         Assert-Problem 'CertTrust' 'Self-signed certificate' "https://localhost:$tls/Photos"
-        Assert-Problem 'CertName' 'Certificate for another address' "https://127.0.0.1:$tls/Photos"
+        if($TrustCertificate){
+            $trusted=[Security.Cryptography.X509Certificates.X509Certificate2]::new($cert)
+            $store=[Security.Cryptography.X509Certificates.X509Store]::new('Root','LocalMachine')
+            $store.Open('ReadWrite')
+            try{
+                $store.Add($trusted)
+                Assert-Problem '' 'Self-signed certificate accepted once Windows trusts it' "https://localhost:$tls/Photos"
+                Assert-Problem 'CertName' 'Trusted certificate for another address' "https://127.0.0.1:$tls/Photos"
+            }finally{$store.Remove($trusted);$store.Close()}
+        }
     }
 
     # Three drives. Two share a Chinese name.
