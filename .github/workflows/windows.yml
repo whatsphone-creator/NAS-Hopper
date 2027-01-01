@@ -58,6 +58,17 @@ jobs:
           .\Test-Mount.ps1 -RclonePath "$tools\rclone-v1.75.1-windows-amd64\rclone.exe" -TrustCertificate
       - name: Test WebDAV and local cache handling
         run: .\Test-Offline.ps1
+      - name: Draw the setup window in all three languages
+        run: |
+          $shots=(New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\setup-window").FullName
+          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File .\Install.ps1 -PreviewPath $shots
+          if($LASTEXITCODE){throw 'Setup window check failed'}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup-window
+          path: ${{ runner.temp }}/setup-window/
+          if-no-files-found: error
+          retention-days: 14
       - name: Validate Windows metadata and compare all distribution packages
         run: .\Test-Distribution.ps1 -OutputDirectory "$env:RUNNER_TEMP\packages"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

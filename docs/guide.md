@@ -13,7 +13,9 @@ NAS Hopper 1.0.0 supports **Windows 10 and 11 x64** on Intel or AMD processors. 
 
 Both paths install for your Windows account. Windows PowerShell 5.1 and .NET Framework 4.8 are required. The installers are unsigned. Check the [download hashes](checksums.md) before running either one. Respect your organization's application and script policies. If Windows blocks a file, verify the source and consult your administrator.
 
-When asked about rclone, choose **Yes** to locate your official Windows x64 rclone.exe or **No** to request it through WinGet. Confirm the list of missing dependencies before proceeding. A WinFsp driver installation may require administrator approval or a restart. Neither third-party binary is included in these downloads. If WinGet is unavailable, install [WinFsp](https://winfsp.dev/rel/) and [rclone](https://rclone.org/downloads/) manually, then reopen setup.
+Setup uses one window. It shows what is already installed, what WinGet will download and two options: **Start at Windows sign-in** (on) and **Check GitHub for updates daily** (off). Select **Install** once. This accepts the licenses linked in the window for the missing items. NAS Hopper opens when setup finishes. To use your own official Windows x64 copy of rclone, select **Use my own rclone.exe…** first.
+
+Setup cannot remove the prompts that belong to Windows. SmartScreen may warn about the unsigned installer, and installing the WinFsp driver requires administrator approval and sometimes a restart. Neither third-party binary is included in these downloads. If WinGet is unavailable, install [WinFsp](https://winfsp.dev/rel/) and [rclone](https://rclone.org/downloads/) manually, then select **Install** again.
 
 Existing users should keep their current installation. Use **Settings → Check for updates** when a compatible GitHub Release is available. The setup downloads are intended for new installations.
 
@@ -21,9 +23,9 @@ Existing users should keep their current installation. Use **Settings → Check 
 
 Use Windows 10 or 11 x64 with Windows PowerShell 5.1 and .NET Framework 4.8. NAS Hopper needs rclone 1.71 or later and is tested with 1.75.1. Neither rclone nor WinFsp is bundled.
 
-For a new installation, extract the trusted source archive, review the scripts and double-click **Setup.cmd**. The installer checks for an existing installation and looks for rclone in the source folder, Program Files and the standard WinGet link folders. It can use an existing official x64 executable. Check the displayed path before proceeding. File metadata and architecture checks cannot verify the publisher.
+For a new installation, extract the trusted source archive, review the scripts and double-click **Setup.cmd**. The installer checks for an existing installation and looks for rclone in the source folder, Program Files and the WinGet link and package folders. It can use an existing official x64 executable. Check the displayed path before proceeding. File metadata and architecture checks cannot verify the publisher.
 
-With your confirmation, the installer can request missing [WinFsp](https://github.com/microsoft/winget-pkgs/tree/master/manifests/w/WinFsp/WinFsp) and [rclone](https://github.com/microsoft/winget-pkgs/tree/master/manifests/r/Rclone/Rclone) packages from the [WinGet community source](https://learn.microsoft.com/en-us/windows/package-manager/winget/install). Follow any license or administrator prompts. If Windows asks for a restart, run Setup again afterwards. Guided setup uses the Windows display language when supported. Switch languages in the app at any time.
+When you select Install, the installer requests missing [WinFsp](https://github.com/microsoft/winget-pkgs/tree/master/manifests/w/WinFsp/WinFsp) and [rclone](https://github.com/microsoft/winget-pkgs/tree/master/manifests/r/Rclone/Rclone) packages from the [WinGet community source](https://learn.microsoft.com/en-us/windows/package-manager/winget/install). It accepts their licenses on your behalf, so review the links in the setup window first. Approve the Windows administrator prompt for WinFsp. If Windows asks for a restart, run Setup again afterwards. Guided setup uses the Windows display language when supported. Switch languages in the app at any time.
 
 ### Manual installation from source
 
@@ -88,7 +90,7 @@ For manual recovery, close the manager, keep the originals untouched and work in
 
 ## Updates
 
-Guided setup asks whether to check for updates automatically. Choose **No** for manual checks only. Unattended installs also start with manual checks. You can turn **Settings → Check daily for updates** on or off at any time. When enabled, the app checks the latest stable GitHub release at startup if due and daily while running. You confirm before downloading and installing. The public updater needs no GitHub account or token. See the [privacy policy](../PRIVACY.md).
+Guided setup has an option to check for updates daily. It is off unless you select it. Unattended installs also start with manual checks. You can turn **Settings → Check daily for updates** on or off at any time. When enabled, the app checks the latest stable GitHub release at startup if due and daily while running. You confirm before downloading and installing. The public updater needs no GitHub account or token. See the [privacy policy](../PRIVACY.md).
 
 The updater downloads the named release asset, checks the SHA-256 digest supplied by GitHub, restricts the archive to the app file list, backs up the previous version, runs offline checks and restarts the manager. It keeps rclone and drive settings in place. It attempts rollback on replacement or self-test failure. If startup still fails, close the manager and restore the app files from the latest rollback folder. Update rclone and WinFsp separately. To replace rclone, [eject all drives](#uninstall), quit NAS Hopper from the tray and copy the new rclone.exe over the one in `%LOCALAPPDATA%\NAS Hopper`. The digest trusts the repository and GitHub release metadata. These builds have no independent code-signing certificate.
 
@@ -122,7 +124,7 @@ Build-Installer.ps1 builds and tests the app, packages it with the guided instal
 
 To reuse an already verified update build, supply both `-UpdateZip` and `-ExpectedSHA256` to Build-Installer.ps1. The installer build also compares the app scripts with the current source before packaging.
 
-Preview uses synthetic data without starting a mount. The [Windows workflow](../.github/workflows/windows.yml) builds from a clean checkout, runs the worker and offline tests, checks the product version of all four Windows binaries and compares the embedded installer, setup ZIP and update ZIP. Normal branch and pull request builds have read-only access.
+Preview uses synthetic data without starting a mount. To draw the setup window in all three languages without installing anything, run `.\Install.ps1 -PreviewPath` with an existing folder. The [Windows workflow](../.github/workflows/windows.yml) builds from a clean checkout, runs the worker and offline tests, checks the product version of all four Windows binaries and compares the embedded installer, setup ZIP and update ZIP. Normal branch and pull request builds have read-only access.
 
 Test-Mount.ps1 is the only check that mounts drives. It needs WinFsp, serves sample files from a temporary folder and uses free letters from Q. It does not read your installed drives or configuration.
 
