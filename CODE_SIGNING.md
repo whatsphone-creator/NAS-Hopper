@@ -1,8 +1,6 @@
 # Code signing policy
 
-**NAS Hopper 1.0.0 is unsigned.** We are preparing an application to [SignPath Foundation](https://signpath.org/). No certificate or sponsorship has been granted. The following credit applies only if the project is accepted and a release is explicitly marked as signed.
-
-> Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+**NAS Hopper 1.0.0 is unsigned.** The project's application to [SignPath Foundation](https://signpath.org/) was not approved, and no signing certificate is in place. The roles and scope below describe the proposed process if signing becomes available.
 
 ## Responsibilities
 
@@ -12,7 +10,7 @@
 | Reviewer | [whatsphone-creator](https://github.com/whatsphone-creator) | Review external changes, including workflow changes, before merging. |
 | Release approver | [whatsphone-creator](https://github.com/whatsphone-creator) | Verify the commit, tests and artifacts and approve each signing request manually. |
 
-These roles currently belong to the same maintainer. Multi-factor authentication is required for repository and signing access. Signing must remain disabled until the project is approved and the accounts meet these requirements.
+These roles currently belong to the same maintainer. Multi-factor authentication is required for repository and signing access. Signing must remain disabled until a signing certificate is in place and the accounts meet these requirements.
 
 ## Scope
 
