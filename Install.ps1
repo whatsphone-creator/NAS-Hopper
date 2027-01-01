@@ -202,7 +202,9 @@ function Set-SetupStatus([string]$text,[string]$color='Text'){
 }
 function Set-SetupBusy([bool]$busy){
     $win.Busy=$busy
-    foreach($control in $win.Go,$win.Cancel,$win.Startup,$win.Daily,$win.Browse){$control.Enabled=-not $busy}
+    # Windows draws disabled text poorly on a dark background. Hide the buttons and lock the choices instead.
+    foreach($button in $win.Go,$win.Cancel){$button.Visible=-not $busy}
+    foreach($box in $win.Startup,$win.Daily){$box.AutoCheck=-not $busy}
     $win.Progress.Visible=$busy
 }
 function Start-GuidedInstall{
@@ -241,6 +243,7 @@ function Start-GuidedInstall{
         Set-SetupBusy $false
         Update-Components
         Set-SetupStatus $message 'Error'
+        $win.Go.Select()
     }
 }
 function New-SetupWindow{
@@ -265,6 +268,7 @@ function New-SetupWindow{
     $browse.LinkColor=$browse.ActiveLinkColor=$palette.Link
     $win.Browse=Add-Line $browse Small Link 4
     $browse.Add_LinkClicked({
+        if($win.Busy){return}
         $picker=[Windows.Forms.OpenFileDialog]::new()
         $picker.Filter='rclone.exe|rclone.exe'
         try{

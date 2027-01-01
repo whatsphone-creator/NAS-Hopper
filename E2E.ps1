@@ -20,7 +20,11 @@ Shot 1-open
 $clicks=0
 function Dump{$w.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition)|%{$_.Current.Name}|?{$_}}
 Dump
-Start-Sleep 1;[Windows.Forms.SendKeys]::SendWait('{ENTER}');$clicks++
+Rename-Item $wg winget.off
+Start-Sleep 1;[Windows.Forms.SendKeys]::SendWait('{ENTER}');Start-Sleep 3;Shot 1b-nowinget
+"no winget:";Dump|Select-Object -Last 3
+Rename-Item "$env:LOCALAPPDATA\Microsoft\WindowsApps\winget.off" winget.exe
+[Windows.Forms.SendKeys]::SendWait('{ENTER}');$clicks++
 $t=[Diagnostics.Stopwatch]::StartNew();$n=0
 while(-not $p.WaitForExit(5000)){
     "--- $([int]$t.Elapsed.TotalSeconds)s";try{Dump|Select-Object -Last 8}catch{'(window gone)'}
