@@ -48,6 +48,10 @@ try{
     $vfs=@{diskCache=@{uploadsInProgress=0}}
     $speed=Convert-TransferStats @{transferring=@(@{speed=34;size=-1})} $vfs $d
     Assert-Result ($speed.Other -eq 34 -and $speed.Down -eq 0 -and $speed.ETA -lt 0) 'Unclassified transfer'
+    $speed=Convert-TransferStats @{transferring=@(@{speedAvg=1e-9;size=1GB;bytes=1MB})} $vfs $d
+    Assert-Result ($speed.Busy -and $speed.Pct -eq 0 -and $speed.ETA -eq -1) 'Stalled transfer has no time estimate'
+    $speed=Convert-TransferStats @{transferring=@(@{speedAvg=1MB;size=1TB;bytes=0})} $vfs $d
+    Assert-Result ($speed.ETA -eq 1048576) 'Long transfer keeps its time estimate'
     Test-Rejection {Convert-TransferStats @{transferring=@($null)} $vfs $d} 'Incomplete transfer entry'
 }finally{
     [IO.File]::Delete($payload)
