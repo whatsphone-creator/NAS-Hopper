@@ -1,6 +1,6 @@
 # Code signing policy
 
-**NAS Hopper 1.0.0 is unsigned.** We are preparing an application to [SignPath Foundation](https://signpath.org/). No certificate or sponsorship has been granted. The following credit applies only if the project is accepted and a release is explicitly marked as signed.
+**NAS Hopper 1.0.0 remains unsigned.** We have submitted an application to [SignPath Foundation](https://signpath.org/). No certificate or sponsorship has been granted. The following credit applies only if the project is accepted and a release is explicitly marked as signed.
 
 > Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
