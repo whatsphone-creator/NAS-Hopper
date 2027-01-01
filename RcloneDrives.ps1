@@ -202,6 +202,8 @@ function Invoke-Rclone {
     $psi.EnvironmentVariables.Remove('NAS_HOPPER_GITHUB_TOKEN')
     $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
     $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.RedirectStandardInput = $true
+    # When the console uses UTF-8, .NET sends a byte order mark first and it becomes part of the password.
+    try { [Console]::InputEncoding = [Text.UTF8Encoding]::new($false) } catch { }
     $p = [System.Diagnostics.Process]::Start($psi)
     $outT = $p.StandardOutput.ReadToEndAsync(); $errT = $p.StandardError.ReadToEndAsync()
     if ($null -ne $StdIn) {

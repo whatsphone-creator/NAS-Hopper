@@ -27,6 +27,16 @@ foreach($name in 'RcloneDrives.ps1','DrivesV2.Core.ps1','DrivesV2.dll'){[IO.File
 [IO.File]::WriteAllText((Join-Path $app 'rclone.conf'),[Environment]::NewLine)
 [IO.File]::WriteAllText((Join-Path $files 'Photos\first.txt'),'first')
 $env:RCLONE_CACHE_DIR=Join-Path $work 'cache'
+# Load the library from here, so that the temporary copy can be deleted afterwards.
+Add-Type -Path (Join-Path $PSScriptRoot 'DrivesV2.dll')
+# TEMPORARY: what rclone receives before the fix.
+'     console input '+[Console]::InputEncoding.WebName+', preamble '+[Console]::InputEncoding.GetPreamble().Length
+$psi=[Diagnostics.ProcessStartInfo]::new((Join-Path $app 'rclone.exe'),'obscure -')
+$psi.UseShellExecute=$false;$psi.RedirectStandardInput=$true;$psi.RedirectStandardOutput=$true
+$p=[Diagnostics.Process]::Start($psi)
+$p.StandardInput.BaseStream.Write([Text.Encoding]::ASCII.GetBytes("sample-pass`n"),0,12);$p.StandardInput.Close()
+$seen=& (Join-Path $app 'rclone.exe') reveal -- $p.StandardOutput.ReadToEnd().Trim()
+'     rclone received '+(($seen.ToCharArray()|ForEach-Object {'{0:X2}' -f [int]$_}) -join ' ')
 . (Join-Path $app 'RcloneDrives.ps1') -CoreOnly
 function L($key){$key}
 function Start-Server([string]$kind,[string[]]$options){
@@ -41,21 +51,32 @@ function Get-Problem([string]$url,[string]$password='sample-pass'){
     if(-not (New-WebDavRemote $name $url 'sample' $password).Ok){throw 'Could not save the test connection'}
     $result=Test-Remote $name
     if($result.Ok){return ''}
+    $script:said=$result.Err
     return Get-FriendlyError $result.Err
+}
+function Assert-Problem([string]$expected,[string]$name,[string]$url,[string]$password='sample-pass'){
+    $script:said=''
+    $actual=Get-Problem $url $password
+    if($actual -cne $expected){Write-Host "     expected [$expected], got [$actual]: $script:said"}
+    Assert-Result ($actual -ceq $expected) $name
 }
 $login=@('--user','sample','--pass','sample-pass')
 try{
     Assert-Result (Test-RcloneVersion) 'Current rclone accepted'
+    # A UTF-8 console must not change the password.
+    [Console]::InputEncoding=[Text.Encoding]::UTF8
+    $hidden=(Invoke-Rclone @('obscure','-') "sample-pass`n").Out.Trim()
+    Assert-Result ((Invoke-Rclone @('reveal','--',$hidden)).Out.Trim() -ceq 'sample-pass') 'Password reaches rclone unchanged'
     $dav=Start-Server 'webdav' $login
     $base="http://127.0.0.1:$dav"
 
     # Connection messages, as this rclone release words them.
-    Assert-Result ((Get-Problem "$base/Photos") -eq '') 'Connection accepted'
-    Assert-Result ((Get-Problem "$base/Photoz") -eq 'PathError') 'Wrong folder'
-    Assert-Result ((Get-Problem "$base/Photos" 'wrong-pass') -eq 'AuthError') 'Wrong password'
+    Assert-Problem '' 'Connection accepted' "$base/Photos"
+    Assert-Problem 'PathError' 'Wrong folder' "$base/Photoz"
+    Assert-Problem 'AuthError' 'Wrong password' "$base/Photos" 'wrong-pass'
     $web=Start-Server 'http' @()
-    Assert-Result ((Get-Problem "http://127.0.0.1:$web/Photos") -eq 'DavError') 'Web server without WebDAV'
-    Assert-Result ((Get-Problem "https://127.0.0.1:$dav/Photos") -eq 'NotHttps') 'HTTP port opened with HTTPS'
+    Assert-Problem 'DavError' 'Web server without WebDAV' "http://127.0.0.1:$web/Photos"
+    Assert-Problem 'NotHttps' 'HTTP port opened with HTTPS' "https://127.0.0.1:$dav/Photos"
     $openssl=Join-Path $env:ProgramFiles 'Git\usr\bin\openssl.exe'
     if([IO.File]::Exists($openssl)){
         $cert=Join-Path $work 'cert.pem';$key=Join-Path $work 'key.pem'
@@ -63,8 +84,8 @@ try{
         $made=Start-Process -FilePath $openssl -ArgumentList $line -Wait -PassThru -WindowStyle Hidden
         if($made.ExitCode){throw 'Could not create the test certificate'}
         $tls=Start-Server 'webdav' ($login+@('--cert',('"'+$cert+'"'),'--key',('"'+$key+'"')))
-        Assert-Result ((Get-Problem "https://localhost:$tls/Photos") -eq 'CertTrust') 'Self-signed certificate'
-        Assert-Result ((Get-Problem "https://127.0.0.1:$tls/Photos") -eq 'CertName') 'Certificate for another address'
+        Assert-Problem 'CertTrust' 'Self-signed certificate' "https://localhost:$tls/Photos"
+        Assert-Problem 'CertName' 'Certificate for another address' "https://127.0.0.1:$tls/Photos"
     }
 
     # Three drives. Two share a Chinese name.
