@@ -39,7 +39,7 @@ SetupCopy|Copying files…|正在複製檔案…|正在复制文件…
 SetupNeedFsp|WinFsp is not ready. Allow the Windows prompt, or restart Windows if it asked you to, then select Install again.|WinFsp 尚未準備好。請批准 Windows 提示；如 Windows 要求重新啟動，請先重新啟動，再按「安裝」。|WinFsp 尚未就绪。请批准 Windows 提示；如 Windows 要求重启，请先重启，再点击“安装”。
 SetupNeedRclone|Could not download rclone. Check your connection and select Install again, or use your own rclone.exe.|未能下載 rclone。請檢查網絡後再按「安裝」，或改用你已有的 rclone.exe。|未能下载 rclone。请检查网络后再点击“安装”，或改用你已有的 rclone.exe。
 SetupNoWinget|WinGet is not available on this PC. Install the missing items from winfsp.dev and rclone.org, then select Install again.|這部電腦沒有 WinGet。請到 winfsp.dev 及 rclone.org 安裝所欠項目，再按「安裝」。|此电脑没有 WinGet。请到 winfsp.dev 和 rclone.org 安装缺少的项目，再点击“安装”。
-SetupBadRclone|Choose the official rclone.exe for Windows x64.|請選擇官方的 Windows x64 版 rclone.exe。|请选择官方的 Windows x64 版 rclone.exe。
+SetupBadRclone|Choose the official rclone.exe for Windows x64, version 1.71 or later.|請選擇官方的 Windows x64 版 rclone.exe，版本須為 1.71 或以上。|请选择官方的 Windows x64 版 rclone.exe，版本须为 1.71 或更高。
 SetupBadApp|The app did not pass its checks. Download a fresh installer.|程式未能通過檢查，請重新下載安裝檔。|程序未通过检查，请重新下载安装包。
 UpdateRestored|The new version failed startup checks. The previous version was restored.|新版未能通過啟動檢查，已還原上一個版本。|新版未通过启动检查，已恢复上一个版本。
 SettingsChanged|Local settings changed during import. Review them and try again.|匯入期間本機設定有變，請檢查後再試。|导入期间本机设置发生变化，请检查后重试。
