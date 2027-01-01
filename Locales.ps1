@@ -39,7 +39,7 @@ SetupCopy|Copying files…|正在複製檔案…|正在复制文件…
 SetupNeedFsp|WinFsp is not ready. Allow the Windows prompt, or restart Windows if it asked you to, then select Install again.|WinFsp 尚未準備好。請批准 Windows 提示；如 Windows 要求重新啟動，請先重新啟動，再按「安裝」。|WinFsp 尚未就绪。请批准 Windows 提示；如 Windows 要求重启，请先重启，再点击“安装”。
 SetupNeedRclone|Could not download rclone. Check your connection and select Install again, or use your own rclone.exe.|未能下載 rclone。請檢查網絡後再按「安裝」，或改用你已有的 rclone.exe。|未能下载 rclone。请检查网络后再点击“安装”，或改用你已有的 rclone.exe。
 SetupNoWinget|WinGet is not available on this PC. Install the missing items from winfsp.dev and rclone.org, then select Install again.|這部電腦沒有 WinGet。請到 winfsp.dev 及 rclone.org 安裝所欠項目，再按「安裝」。|此电脑没有 WinGet。请到 winfsp.dev 和 rclone.org 安装缺少的项目，再点击“安装”。
-SetupBadRclone|Choose the official rclone.exe for Windows x64.|請選擇官方的 Windows x64 版 rclone.exe。|请选择官方的 Windows x64 版 rclone.exe。
+SetupBadRclone|Choose the official rclone.exe for Windows x64, version 1.71 or later.|請選擇官方的 Windows x64 版 rclone.exe，版本須為 1.71 或以上。|请选择官方的 Windows x64 版 rclone.exe，版本须为 1.71 或更高。
 SetupBadApp|The app did not pass its checks. Download a fresh installer.|程式未能通過檢查，請重新下載安裝檔。|程序未通过检查，请重新下载安装包。
 UpdateRestored|The new version failed startup checks. The previous version was restored.|新版未能通過啟動檢查，已還原上一個版本。|新版未通过启动检查，已恢复上一个版本。
 SettingsChanged|Local settings changed during import. Review them and try again.|匯入期間本機設定有變，請檢查後再試。|导入期间本机设置发生变化，请检查后重试。
@@ -56,6 +56,7 @@ HintLetter|Select Edit and choose an unused drive letter.|請編輯磁碟機，�
 HintCache|Check local space and the log. Keep the drive mounted.|請檢查本機空間及記錄，並保持磁碟機連線。|请检查本机空间和日志，保持驱动器连接。
 HintUnknown|Cannot verify pending writes. Check the cache and log.|無法確認待寫入的檔案，請檢查快取及記錄。|无法确认待写入的文件，请检查缓存和日志。
 HintStall|Check WinFsp and the drive log.|請檢查 WinFsp 及磁碟機記錄。|请检查 WinFsp 和驱动器日志。
+HintRclone|Replace rclone.exe with version 1.71 or later. See the guide.|請將 rclone.exe 換成 1.71 或以上版本，詳見指南。|请将 rclone.exe 更换为 1.71 或更高版本，详见指南。
 HintRetry|Retry scheduled. Select Connect to try now.|將會自動重試。按「連線」可立即再試。|将自动重试。点击连接可立即重试。
 ETA|ETA|預計剩餘|预计剩余
 LangName|Language|語言|语言
@@ -84,6 +85,7 @@ Restarting|Reconnecting|重新連線中|正在重新连接
 Switching|Switching|切換中|正在切换
 Waiting|Finishing writes|等候寫入完成|等待写入完成
 Retry|Retry in|重試倒數|重试倒计时
+RcloneOld|rclone is too old|rclone 版本過舊|rclone 版本过旧
 Occupied|Letter in use|代號已佔用|盘符已占用
 Error|Check settings|檢查設定|检查设置
 LogWarning|A drive reported an error. See the log for details.|磁碟機報錯，請查看記錄。|驱动器报告错误，请查看日志。
@@ -197,6 +199,10 @@ Test|Testing…|連線測試中…|正在测试连接…
 PickRemote|Select a remote first.|請先選擇遠端。|请先选择远程连接。
 AuthError|Check your username, password and WebDAV permissions.|帳號或密碼不正確，或該帳號沒有 WebDAV 權限。|请检查账号、密码和 WebDAV 权限。
 CertError|HTTPS certificate verification failed. Check the server and port.|伺服器的 HTTPS 證書驗證失敗。請確認位址及連接埠正確（連到另一部裝置亦會出現此錯誤）。|HTTPS 证书验证失败，请检查地址和端口。
+CertTrust|Windows does not trust this server's certificate. See Certificates in the guide.|Windows 不信任此伺服器的證書。處理方法請參閱指南「Certificates」一節。|Windows 不信任此服务器的证书。处理方法请参阅指南“Certificates”一节。
+CertName|The certificate is for a different address. Use an address named in the certificate.|證書不屬於此位址，請改用證書上列明的位址。|证书不属于此地址，请改用证书上列出的地址。
+PathError|The server has no WebDAV folder at this path. Check the folder path and port.|伺服器上找不到此 WebDAV 資料夾，請檢查資料夾路徑及連接埠。|服务器上找不到此 WebDAV 文件夹，请检查文件夹路径和端口。
+DavError|The server answered, but not as WebDAV. Check the port and that WebDAV is turned on.|伺服器有回應，但不是 WebDAV。請檢查連接埠，並確認已開啟 WebDAV 服務。|服务器有响应，但不是 WebDAV。请检查端口，并确认已开启 WebDAV 服务。
 ConnectError|Cannot connect. Check the address, port and network.|連不上伺服器，請檢查位址、連接埠及網絡。|无法连接，请检查地址、端口和网络。
 NotHttps|This port does not support HTTPS. Check the port.|此連接埠不是 HTTPS，請取消勾選 HTTPS 或改用正確的連接埠。|此端口不支持 HTTPS，请检查端口。
 BadUrl|Use a valid HTTP or HTTPS address without embedded credentials.|請使用有效的 HTTP 或 HTTPS 網址，網址不可包含帳號或密碼。|请使用有效的 HTTP 或 HTTPS 地址，地址不可包含账号或密码。

@@ -51,6 +51,8 @@ function Get-Activity {if($script:f.NoStats){throw 'No stats'};return @{Queue=0;
 function Request-SafeStop {$script:stops+=$script:f.T;return $true}
 function Get-DriveLogPath {return 'synthetic'}
 function Read-LogErrors {return @()}
+function Test-RcloneVersion {return -not $script:f.Old}
+function Clear-Listing {$script:clears+=$script:f.T}
 function Start-ManagedMount {$script:starts+=$script:f.T;if($script:f.Fail){throw 'startup failed'}}
 function Initialize-Frame {
     $script:f=$script:frames[$script:ix]
@@ -82,7 +84,7 @@ function Frame([int]$T,[hashtable]$opts=@{}){
 $script:drive=[pscustomobject]@{autoMount=$true;remote='fake:';letter='Q:';lanUrl='http://lan.invalid';wanUrl='https://wan.invalid'}
 $script:failed=0
 function Scenario([string]$title,[array]$sample,[scriptblock]$check){
-    $script:frames=$sample;$script:ix=0;$script:results=@();$script:stops=@();$script:starts=@()
+    $script:frames=$sample;$script:ix=0;$script:results=@();$script:stops=@();$script:starts=@();$script:clears=@()
     [OfflineV2]::Changes=0;[OfflineV2]::Queries=0;[OfflineV2]::Task=$null
     $testbus=@{Stop=$false;Pause=$false;Messages=[Collections.Concurrent.ConcurrentQueue[object]]::new();Requests=[Collections.Concurrent.ConcurrentQueue[object]]::new()}
     try{
@@ -123,4 +125,7 @@ Scenario 'missing volume, no stats' (0..5|ForEach-Object {Frame ($_*15) @{NoStat
 Scenario 'switch blocked on dirty' (0..5|ForEach-Object {Frame ($_*15) @{Own='ok';Dirty=1}}){!$stops}
 Scenario 'process gone while user eject pending' ((Frame 0 @{Op='Stop';Busy=$true}),(Frame 4 @{P=0;Attached=$false}),(Frame 90 @{P=0;Attached=$false})){ !$stops -and !$starts -and !$results[-1].Goal }
 Scenario 'late space after process replaced twice, PID recycled' ((Frame 0),(Frame 3 @{P=20}),(Frame 6 @{P=11;Complete='12|70'})){ !$results[2].Space }
+Scenario 'refresh reloads folder listings once' ((Frame 0),(Frame 2 @{Op='Check'}),(Frame 4),(Frame 20)){ "$clears" -eq '2' -and !$stops -and $results[-1].On }
+Scenario 'refresh keeps the listing until the server answers' ((Frame 0),(Frame 2 @{Op='Check';Wan=-1}),(Frame 20)){ "$clears" -eq '20' }
+Scenario 'outdated rclone is reported once, then replaced' ((Frame 0 @{P=0;Attached=$false;Old=$true}),(Frame 40 @{P=0;Attached=$false;Old=$true}),(Frame 42 @{P=0;Attached=$false})){ "$starts" -eq '42' -and $codes -eq 'RcloneOld,RcloneOld,Starting' -and $testbus.Messages.Count -eq 1 }
 if($script:failed){throw "$script:failed failure(s)"}

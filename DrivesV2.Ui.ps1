@@ -198,6 +198,7 @@ function Update-Details{
         'CacheError' {'HintCache'}
         'Stalled' {'HintStall'}
         'Retry' {'HintRetry'}
+        'RcloneOld' {'HintRclone'}
         'DuplicateRemote' {'DuplicateRemote'}
     }
     if($hint){$activity.Text=L $hint;$activity.ForeColor=$gold}
@@ -295,7 +296,7 @@ function Update-Overview{
             $color=switch($r.Code){
                 'Online' {$mint}
                 'Off' {$cMuted}
-                {$_ -in 'Error','Occupied','Unreachable','CacheError','Stalled'} {$cDanger}
+                {$_ -in 'Error','Occupied','Unreachable','CacheError','Stalled','RcloneOld'} {$cDanger}
                 default {$gold}
             }
             $state='●  '+(L $r.Code)

@@ -20,6 +20,8 @@ function Test-RcloneBinary($path){
     try{
         $metadata=[Diagnostics.FileVersionInfo]::GetVersionInfo($path)
         if($metadata.ProductName -ine 'rclone' -or $metadata.OriginalFilename -ine 'rclone.exe'){return $false}
+        # Drives use options added in rclone 1.71.
+        if([version]::new($metadata.FileMajorPart,$metadata.FileMinorPart) -lt [version]'1.71'){return $false}
         $reader=[IO.BinaryReader]::new([IO.File]::OpenRead($path))
         try{
             if($reader.ReadUInt16() -ne 0x5a4d){return $false}
