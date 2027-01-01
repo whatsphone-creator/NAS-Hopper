@@ -61,6 +61,8 @@ function Convert-TransferStats($Stats,$Vfs,$D) {
     if(-not $unk -and $size -gt 0){
         $pct=[int][math]::Floor(100*$done/$size)
         if($up+$down+$other -gt 0){$eta=[math]::Ceiling(($size-$done)/($up+$down+$other))}
+        # A stalled transfer's average speed decays towards zero. Past 100 days there is no useful estimate, and larger values overflow TimeSpan.
+        if($eta -gt 8640000){$eta=-1.0}
     }
     $queue=[int]$disk.uploadsQueued+[int]$disk.uploadsInProgress
     $busy=($count -gt 0 -or $queue -gt 0 -or $disk.erroredFiles -gt 0 -or $disk.outOfSpace)
