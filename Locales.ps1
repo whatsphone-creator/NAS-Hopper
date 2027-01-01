@@ -19,11 +19,28 @@ function L([string]$Key){
 }
 $dict=@'
 SetupLinks|Some shortcuts could not be created. Open the app directly and check sign-in in Settings.|未能建立部分捷徑。請直接開啟程式，在設定檢查登入啟動選項。|部分快捷方式未能创建。请直接打开应用，在设置中检查登录启动选项。
-SetupPick|Do you already have rclone.exe? Choose Yes to select the file or No to use WinGet.|已有 rclone.exe 嗎？選「是」選取檔案，或選「否」使用 WinGet 安裝。|已有 rclone.exe 吗？选“是”选择文件，或选“否”使用 WinGet 安装。
-SetupInstall|Install NAS Hopper for this Windows user? Check that you trust the source and the rclone file.|要為此 Windows 使用者安裝 NAS Hopper 嗎？請確認程式來源及 rclone 檔案可信。|要为此 Windows 用户安装 NAS Hopper 吗？请确认程序来源和 rclone 文件可信。
-SetupPackages|WinGet will install the following packages. Windows may request administrator approval.|WinGet 將會安裝以下套件。Windows 可能要求管理員批准。|WinGet 将安装以下软件包。Windows 可能要求管理员批准。
-SetupPrivacy|Privacy policy • Settings and logs stay on this PC. Your storage provider receives the data you send to your drives. WinGet contacts package hosts only when you approve dependency installation. NAS Hopper has no usage tracking.|私隱政策 • 設定和記錄保存在本機。儲存服務供應商會收到你傳送至磁碟機的資料。你同意安裝所需套件後，WinGet 才會聯絡下載網站。NAS Hopper 不會追蹤使用情況。|隐私政策 • 设置和日志保存在本机。存储服务提供商会收到你发送至驱动器的数据。仅在你同意安装所需软件包后，WinGet 才会连接下载网站。NAS Hopper 不会跟踪使用情况。
-SetupDone|Installation complete. Open NAS Hopper now?|安裝完成。現在開啟 NAS Hopper 嗎？|安装完成。现在打开 NAS Hopper 吗？
+SetupTitle|Install NAS Hopper|安裝 NAS Hopper|安装 NAS Hopper
+SetupWhere|For this Windows user, in|只為目前的 Windows 使用者安裝，位置：|仅为当前 Windows 用户安装，位置：
+SetupReady|Ready|已準備好|已就绪
+SetupGet|Will be downloaded with WinGet|將會用 WinGet 下載|将通过 WinGet 下载
+SetupBrowse|Use my own rclone.exe…|改用我已有的 rclone.exe…|改用我已有的 rclone.exe…
+SetupDaily|Check GitHub for updates daily|每天向 GitHub 檢查更新|每天向 GitHub 检查更新
+SetupDailyNote|GitHub receives your IP address. No drive settings are sent. You can change both options later in Settings.|GitHub 會收到你的 IP 位址，但不會收到磁碟機設定。以上兩項日後都可在設定更改。|GitHub 会收到你的 IP 地址，但不会收到驱动器设置。以上两项日后均可在设置中更改。
+SetupTerms|Selecting Install downloads the missing items and accepts their licenses.|按「安裝」即會下載所欠項目，並接受其授權條款。|点击“安装”即会下载缺少的项目，并接受其许可条款。
+SetupAdmin|Windows will ask for administrator approval to install the WinFsp driver.|安裝 WinFsp 驅動程式時，Windows 會要求管理員批准。|安装 WinFsp 驱动程序时，Windows 会要求管理员批准。
+SetupPrivacy|Settings and logs stay on this PC. NAS Hopper has no usage tracking.|設定和記錄保存在本機。NAS Hopper 不會追蹤使用情況。|设置和日志保存在本机。NAS Hopper 不会跟踪使用情况。
+SetupPolicy|Privacy policy|私隱政策|隐私政策
+SetupLicense|license|授權條款|许可条款
+SetupGo|Install|安裝|安装
+SetupFsp|Installing WinFsp. Choose Yes if Windows asks for permission. If you see no prompt, check the taskbar.|正在安裝 WinFsp。Windows 要求批准時請選「是」。如未見到提示，請查看工作列。|正在安装 WinFsp。Windows 请求批准时请选“是”。如未看到提示，请查看任务栏。
+SetupRclone|Downloading rclone…|正在下載 rclone…|正在下载 rclone…
+SetupVerify|Checking the app…|正在檢查程式…|正在检查程序…
+SetupCopy|Copying files…|正在複製檔案…|正在复制文件…
+SetupNeedFsp|WinFsp is not ready. Allow the Windows prompt, or restart Windows if it asked you to, then select Install again.|WinFsp 尚未準備好。請批准 Windows 提示；如 Windows 要求重新啟動，請先重新啟動，再按「安裝」。|WinFsp 尚未就绪。请批准 Windows 提示；如 Windows 要求重启，请先重启，再点击“安装”。
+SetupNeedRclone|Could not download rclone. Check your connection and select Install again, or use your own rclone.exe.|未能下載 rclone。請檢查網絡後再按「安裝」，或改用你已有的 rclone.exe。|未能下载 rclone。请检查网络后再点击“安装”，或改用你已有的 rclone.exe。
+SetupNoWinget|WinGet is not available on this PC. Install the missing items from winfsp.dev and rclone.org, then select Install again.|這部電腦沒有 WinGet。請到 winfsp.dev 及 rclone.org 安裝所欠項目，再按「安裝」。|此电脑没有 WinGet。请到 winfsp.dev 和 rclone.org 安装缺少的项目，再点击“安装”。
+SetupBadRclone|Choose the official rclone.exe for Windows x64.|請選擇官方的 Windows x64 版 rclone.exe。|请选择官方的 Windows x64 版 rclone.exe。
+SetupBadApp|The app did not pass its checks. Download a fresh installer.|程式未能通過檢查，請重新下載安裝檔。|程序未通过检查，请重新下载安装包。
 UpdateRestored|The new version failed startup checks. The previous version was restored.|新版未能通過啟動檢查，已還原上一個版本。|新版未通过启动检查，已恢复上一个版本。
 SettingsChanged|Local settings changed during import. Review them and try again.|匯入期間本機設定有變，請檢查後再試。|导入期间本机设置发生变化，请检查后重试。
 BackupProgress|Processing encrypted settings…|正在處理加密設定…|正在处理加密设置…
@@ -91,7 +108,6 @@ Checking|Checking…|檢查中…|正在检查…
 Available|Update available|有新版本|有可用更新
 Current|You have the latest version.|已是最新版本。|已是最新版本。
 NoRelease|No public release is available yet. Try again later.|暫時未有公開版本，請稍後再試。|暂时没有公开版本，请稍后再试。
-SetupChecks|Check GitHub for updates at startup and daily? GitHub receives your IP address. No drive settings are sent. Choose No for manual checks only. You can change this in Settings.|啟動時及每天向 GitHub 檢查更新嗎？GitHub 會收到你的 IP 位址。程式不會傳送磁碟機設定。選「否」只作手動檢查。日後可在設定更改。|启动时及每天向 GitHub 检查更新吗？GitHub 会收到你的 IP 地址。程序不会发送驱动器设置。选“否”只做手动检查。日后可在设置中更改。
 UpdateFailed|Could not verify the update. Your files are unchanged.|無法驗證更新，原有檔案已保留。|无法验证更新，原有文件已保留。
 Daily|Check daily for updates|每天自動檢查更新|每天自动检查更新
 Install|Download, verify and install this version? The manager will restart. Drives stay mounted.|下載、驗證並安裝此版本？管理員會重新啟動，磁碟機會保持連線。|下载、验证并安装此版本？管理器将重新启动，驱动器保持连接。
