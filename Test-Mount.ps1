@@ -30,13 +30,6 @@ foreach($name in 'RcloneDrives.ps1','DrivesV2.Core.ps1','DrivesV2.dll'){[IO.File
 $env:RCLONE_CACHE_DIR=Join-Path $work 'cache'
 # Load the library from here, so that the temporary copy can be deleted afterwards.
 Add-Type -Path (Join-Path $PSScriptRoot 'DrivesV2.dll')
-# TEMPORARY: what rclone receives before the fix.
-'     console input '+[Console]::InputEncoding.WebName+', preamble '+[Console]::InputEncoding.GetPreamble().Length
-$psi=[Diagnostics.ProcessStartInfo]::new((Join-Path $app 'rclone.exe'),'obscure -')
-$psi.UseShellExecute=$false;$psi.RedirectStandardInput=$true;$psi.RedirectStandardOutput=$true
-$p=[Diagnostics.Process]::Start($psi)
-$p.StandardInput.BaseStream.Write([Text.Encoding]::ASCII.GetBytes("sample-pass`n"),0,12);$p.StandardInput.Close()
-'     obscured length before the fix '+$p.StandardOutput.ReadToEnd().Trim().Length+', 36 is correct'
 . (Join-Path $app 'RcloneDrives.ps1') -CoreOnly
 function L($key){$key}
 function Start-Server([string]$kind,[string[]]$options){
@@ -128,27 +121,27 @@ try{
 
     # Files added by another device appear after Refresh.
     $drive=$list[0]
-    $root=$drive.letter+'\'
+    $top=$drive.letter+'\'
     $id=(Find-MountProcess $drive.letter)[0].ProcessId
-    Assert-Result ([IO.File]::ReadAllText($root+'first.txt') -ceq 'first') 'Read through the drive'
-    $null=[IO.Directory]::GetFiles($root)
+    Assert-Result ([IO.File]::ReadAllText($top+'first.txt') -ceq 'first') 'Read through the drive'
+    $null=[IO.Directory]::GetFiles($top)
     [IO.File]::WriteAllText((Join-Path $files 'Photos\second.txt'),'second')
     Start-Sleep -Seconds 3
-    Assert-Result (-not [IO.File]::Exists($root+'second.txt')) 'New server file is hidden by the folder cache'
+    Assert-Result (-not [IO.File]::Exists($top+'second.txt')) 'New server file is hidden by the folder cache'
     Clear-Listing $drive $id
-    Assert-Result (Wait-Until {[IO.Directory]::GetFiles($root) -contains ($root+'second.txt')} 5) 'Refresh shows the new server file'
+    Assert-Result (Wait-Until {[IO.Directory]::GetFiles($top) -contains ($top+'second.txt')} 5) 'Refresh shows the new server file'
 
     # Safe eject waits for the upload. Refresh must not drop it.
     $data=[byte[]]::new(3000000)
     [Random]::new(7).NextBytes($data)
-    [IO.File]::WriteAllBytes($root+'upload.bin',$data)
+    [IO.File]::WriteAllBytes($top+'upload.bin',$data)
     Assert-Result (-not (Request-SafeStop $drive $id)) 'Eject refused while a file is waiting to upload'
     Clear-Listing $drive $id
-    Assert-Result ([IO.File]::Exists($root+'upload.bin')) 'Refresh keeps the waiting file'
+    Assert-Result ([IO.File]::Exists($top+'upload.bin')) 'Refresh keeps the waiting file'
     Assert-Result (Wait-Until {Request-SafeStop $drive $id} 40) 'Eject accepted after the upload'
     $sent=[IO.File]::ReadAllBytes((Join-Path $files 'Photos\upload.bin'))
     Assert-Result ([Collections.StructuralComparisons]::StructuralEqualityComparer.Equals($sent,$data)) 'Uploaded file is complete'
-    Assert-Result (Wait-Until {[IO.Directory]::GetLogicalDrives() -notcontains $root} 5) 'Drive letter released'
+    Assert-Result (Wait-Until {[IO.Directory]::GetLogicalDrives() -notcontains $top} 5) 'Drive letter released'
 }finally{
     Get-Process -Name rclone -ErrorAction SilentlyContinue | Where-Object {$_.Path -eq (Join-Path $app 'rclone.exe')} | Stop-Process -Force
     if(-not (Wait-Until {try{[IO.Directory]::Delete($work,$true);$true}catch{$false}} 10)){Write-Warning "Could not remove $work"}
