@@ -53,13 +53,6 @@ jobs:
           path: ${{ runner.temp }}/setup-window/
           if-no-files-found: error
           retention-days: 14
-      - name: TEMPORARY end-to-end guided install
-        run: .\E2E.ps1
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: e2e-temporary
-          path: ${{ runner.temp }}/e2e/
       - name: Validate Windows metadata and compare all distribution packages
         run: .\Test-Distribution.ps1 -OutputDirectory "$env:RUNNER_TEMP\packages"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
