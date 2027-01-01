@@ -298,10 +298,16 @@ function Update-WebDavRemote {
     Set-WebDavFields $Name $Url $User $Password $ObscuredPass $ConfigPath $false
 }
 function Get-FriendlyError([string]$err) {
-    if ($err -match '401|Unauthorized|403|Forbidden') { return (L 'AuthError') }
+    # Ignore addresses. A port or folder can look like a status code.
+    $err = $err -replace 'https?://[^\s"]+', ''
+    if ($err -match 'Unable to save') { return (L 'Failed') }
+    if ($err -match '\b(401|403)\b|Unauthorized|Forbidden') { return (L 'AuthError') }
+    if ($err -match 'valid for |validate certificate for') { return (L 'CertName') }
+    if ($err -match 'signed by unknown authority|not trusted') { return (L 'CertTrust') }
     if ($err -match 'x509|certificate') { return (L 'CertError') }
-    if ($err -match 'no such host|dial tcp|refused|timeout|i/o timeout|deadline') { return (L 'ConnectError') }
     if ($err -match 'server gave HTTP response to HTTPS client') { return (L 'NotHttps') }
+    if ($err -match 'directory not found|\b404\b') { return (L 'PathError') }
+    if ($err -match '\b(405|501)\b|stopped after \d+ redirects') { return (L 'DavError') }
     return (L 'ConnectError')
 }
 function Read-LogTail {

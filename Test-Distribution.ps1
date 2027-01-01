@@ -12,6 +12,7 @@ if($apiRoot -cne 'https://api.github.com/repos/whatsphone-creator/NAS-Hopper/rel
 }
 $digest=(Get-FileHash -LiteralPath $update -Algorithm SHA256).Hash
 $app=Test-Archive ([IO.File]::ReadAllBytes($update)) $digest $version
+if(Compare-Object -ReferenceObject $packageFiles -DifferenceObject @($app.Keys) -CaseSensitive){throw 'Unexpected update contents'}
 $release=@{tag_name="v$version";draft=$false;prerelease=$false;assets=@(@{
     name=[IO.Path]::GetFileName($update);state='uploaded';id=1;size=(Get-Item -LiteralPath $update).Length
     digest='sha256:'+$digest.ToLowerInvariant()

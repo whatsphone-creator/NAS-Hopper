@@ -5,7 +5,7 @@ $states=@{};$urls=@{};$lastNet=[datetime]::MinValue;$oldChange=-1;$lastLog=@{};$
 $lastTick=[datetime]::MinValue
 function Notify($letter,$key) { $Bus.Messages.Enqueue(@{Drive=$letter;Text=$key}) }
 function New-DriveState($d){
-    @{Want=[bool]($Startup -and $d.autoMount);MissingSince=[datetime]::MinValue;First=$true;Attempt=0;Next=[datetime]::MinValue;Action='';Stable=0;Quiet=0;Latency=-2;Space='';SpaceTask=$null;Seen=$false;LastDirty=0;LastCheck=[datetime]::MinValue;Since=[datetime]::MinValue;Switched='';Miss=0;Pause=$false;Pending='';Code='';Pid=0}
+    @{Want=[bool]($Startup -and $d.autoMount);MissingSince=[datetime]::MinValue;First=$true;Attempt=0;Next=[datetime]::MinValue;Action='';Stable=0;Quiet=0;Latency=-2;Space='';SpaceTask=$null;Seen=$false;LastDirty=0;LastCheck=[datetime]::MinValue;Since=[datetime]::MinValue;Switched='';Miss=0;Pause=$false;Pending='';Code='';Pid=0;Reload=$false;Told=$false}
 }
 function Retry-Later($s,$now) {
     $s.Next=$now.AddSeconds((Get-RemountDelay $s.Attempt))
@@ -50,6 +50,11 @@ function Read-DriveRow($d,$s,$procs,$now,$network,$volumes){
                 $s.SpacePid=$s.Pid;$s.SpaceTask=[RcloneDrives.V2]::SpaceAsync($k)
             }
             if($s.Latency -eq -1){$s.Space='';$s.SpacePid=0}
+            # Keep the cached listing while the server is unreachable.
+            elseif($s.Reload -and $connected -and $activity){
+                $s.Reload=$false
+                try{Clear-Listing $d $pr.ProcessId}catch{}
+            }
             $s.LastDirty=Get-SafeDirty $d $activity
             $s.LastCheck=$now
             if($s.Latency -eq -1){$s.Miss++}else{$s.Miss=0}
@@ -106,6 +111,10 @@ function Read-DriveRow($d,$s,$procs,$now,$network,$volumes){
         if($s.Action -eq 'Stop'){$s.Want=$false}
         $s.Action=''
         if($attached -or $mounts.Count -gt 0){$code='Occupied'}
+        elseif($s.Want -and -not (Test-RcloneVersion)){
+            $code='RcloneOld'
+            if(-not $s.Told){$s.Told=$true;Notify $k 'HintRclone'}
+        }
         elseif($s.Want){
             if($now -ge $s.Next -and -not $Bus.Pause -and $Bus.Requests.IsEmpty){
                 try{
@@ -150,7 +159,7 @@ try{
         while($Bus.Requests.TryDequeue([ref]$req)){
             $net=$true
             if($req.Op -eq 'Reset'){$states=@{};foreach($d in $drives){$s=New-DriveState $d;$s.Want=[bool]$d.autoMount;$states[$d.letter]=$s};continue}
-            if($req.Op -eq 'Check'){foreach($item in $states.Values){$item.Next=$now};continue}
+            if($req.Op -eq 'Check'){foreach($item in $states.Values){$item.Next=$now;$item.Reload=$true};continue}
             $s=$states[$req.Letter]; if(-not $s){continue}
             $s.First=$false;$s.Want=($req.Op -ne 'Stop');$s.Next=$now;$s.Attempt=0;$s.Quiet=0
             $s.Action=if($req.Op -eq 'Start'){''}else{$req.Op}

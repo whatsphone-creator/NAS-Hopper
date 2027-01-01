@@ -40,6 +40,22 @@ jobs:
         run: .\Build-Installer.ps1
       - name: Test reconnects and safe ejection
         run: .\Test-Worker.ps1
+      - name: Mount a local WebDAV server with the real rclone and WinFsp
+        run: |
+          $ProgressPreference='SilentlyContinue'
+          $tools=(New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\mount-tools").FullName
+          foreach($item in @(
+            @('rclone.zip','https://github.com/rclone/rclone/releases/download/v1.75.1/rclone-v1.75.1-windows-amd64.zip','200eb602c126d82aa38b51e0f6b9ae837473ff99b51278d3f6f837574c494d6e'),
+            @('winfsp.msi','https://github.com/winfsp/winfsp/releases/download/v2.1/winfsp-2.1.25156.msi','073a70e00f77423e34bed98b86e600def93393ba5822204fac57a29324db9f7a')
+          )){
+            $file=Join-Path $tools $item[0]
+            Invoke-WebRequest -UseBasicParsing -Uri $item[1] -OutFile $file
+            if((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $item[2]){throw "Unexpected download $($item[0])"}
+          }
+          Expand-Archive -LiteralPath "$tools\rclone.zip" -DestinationPath $tools
+          $setup=Start-Process msiexec.exe -ArgumentList "/i `"$tools\winfsp.msi`" /qn /norestart" -Wait -PassThru
+          if($setup.ExitCode -notin 0,3010){throw "WinFsp setup returned $($setup.ExitCode)"}
+          .\Test-Mount.ps1 -RclonePath "$tools\rclone-v1.75.1-windows-amd64\rclone.exe"
       - name: Test WebDAV and local cache handling
         run: .\Test-Offline.ps1
       - name: Validate Windows metadata and compare all distribution packages

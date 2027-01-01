@@ -19,7 +19,7 @@ Existing users should keep their current installation. Use **Settings → Check 
 
 ## Install from source
 
-Use Windows 10 or 11 x64 with Windows PowerShell 5.1 and .NET Framework 4.8. The tested rclone version is 1.75.1. Neither rclone nor WinFsp is bundled.
+Use Windows 10 or 11 x64 with Windows PowerShell 5.1 and .NET Framework 4.8. NAS Hopper needs rclone 1.71 or later and is tested with 1.75.1. Neither rclone nor WinFsp is bundled.
 
 For a new installation, extract the trusted source archive, review the scripts and double-click **Setup.cmd**. The installer checks for an existing installation and looks for rclone in the source folder, Program Files and the standard WinGet link folders. It can use an existing official x64 executable. Check the displayed path before proceeding. File metadata and architecture checks cannot verify the publisher.
 
@@ -58,7 +58,17 @@ The blue bar under Free space shows the available fraction. Hover over the cell 
 
 Two consecutive failed server probes mark the connection as unreachable even if Windows still lists the volume. Check the network or VPN and refresh. After wake, the manager discards old capacity measurements and restarts the grace period for a missing volume. It preserves manual eject requests. An unverified cache or a changing transfer counter blocks automatic eject. Close open files and check the log. Keep the cache intact until pending uploads finish.
 
+**Refresh** checks every drive again and drops the folder listings that rclone keeps for up to five minutes. Select it when another device has added files that you cannot see yet, then press F5 in File Explorer. Pending uploads are kept.
+
+File Explorer shows the drive name from NAS Hopper. Long names are shortened, and drives with the same name also get their letter. A name change takes effect the next time the drive connects. Shortcuts that use the drive letter keep working. Shortcuts that use the `\\server\` path need to be created again.
+
 An optional LAN URL must point at the same folder as the external URL. Save it while on the trusted local network so the app can record the device address. Use separate remotes for drives with different routes. The manager checks the local device, waits for stable observations and avoids switching during pending writes. It retries failed connections after 30, 60, 120 and then 300 seconds. Manual eject suppresses automatic retries until the next connect or sign-in.
+
+### Certificates
+
+NAS Hopper accepts an HTTPS certificate only if Windows trusts it and it names the address you entered. Many NAS devices start with a self-signed certificate that meets neither condition. The best fix is a certificate from a public authority for your NAS domain name. Most NAS systems can request a free one from Let's Encrypt.
+
+To keep a self-signed certificate, make sure it names the address you use, then export it from the NAS and open the .crt file on this PC. Choose **Install Certificate → Current User → Trusted Root Certification Authorities**. Do this only for a certificate that you exported yourself. Windows will trust it for every app on your account. Avoid switching to HTTP outside your own network, because it sends your password without encryption.
 
 ## Move settings
 
@@ -80,7 +90,7 @@ For manual recovery, close the manager, keep the originals untouched and work in
 
 Guided setup asks whether to check for updates automatically. Choose **No** for manual checks only. Unattended installs also start with manual checks. You can turn **Settings → Check daily for updates** on or off at any time. When enabled, the app checks the latest stable GitHub release at startup if due and daily while running. You confirm before downloading and installing. The public updater needs no GitHub account or token. See the [privacy policy](../PRIVACY.md).
 
-The updater downloads the named release asset, checks the SHA-256 digest supplied by GitHub, restricts the archive to the app file list, backs up the previous version, runs offline checks and restarts the manager. It keeps rclone and drive settings in place. It attempts rollback on replacement or self-test failure. If startup still fails, close the manager and restore the app files from the latest rollback folder. Update rclone and WinFsp separately. The digest trusts the repository and GitHub release metadata. These builds have no independent code-signing certificate.
+The updater downloads the named release asset, checks the SHA-256 digest supplied by GitHub, restricts the archive to the app file list, backs up the previous version, runs offline checks and restarts the manager. It keeps rclone and drive settings in place. It attempts rollback on replacement or self-test failure. If startup still fails, close the manager and restore the app files from the latest rollback folder. Update rclone and WinFsp separately. To replace rclone, [eject all drives](#uninstall), quit NAS Hopper from the tray and copy the new rclone.exe over the one in `%LOCALAPPDATA%\NAS Hopper`. The digest trusts the repository and GitHub release metadata. These builds have no independent code-signing certificate.
 
 The update checks include building the dashboard off screen in all three languages. On a failed startup check the updater attempts to restore the previous app files and reports the result on restart. Keep the rollback folder until the new version has been verified.
 
@@ -100,6 +110,7 @@ Your files on the server stay in place. Keep the rclone cache until you are sure
 .\Build.ps1
 powershell.exe -NoProfile -File .\Test-Worker.ps1
 powershell.exe -NoProfile -File .\Test-Offline.ps1
+powershell.exe -NoProfile -File .\Test-Mount.ps1 -RclonePath 'C:\Tools\rclone.exe'
 powershell.exe -NoProfile -File .\RcloneDrives.ps1 -SelfTest -TestBackup
 powershell.exe -NoProfile -File .\RcloneDrives.ps1 -Preview
 .\Build.ps1 -Package
@@ -112,6 +123,8 @@ Build-Installer.ps1 builds and tests the app, packages it with the guided instal
 To reuse an already verified update build, supply both `-UpdateZip` and `-ExpectedSHA256` to Build-Installer.ps1. The installer build also compares the app scripts with the current source before packaging.
 
 Preview uses synthetic data without starting a mount. The [Windows workflow](../.github/workflows/windows.yml) builds from a clean checkout, runs the worker and offline tests, checks the product version of all four Windows binaries and compares the embedded installer, setup ZIP and update ZIP. Normal branch and pull request builds have read-only access.
+
+Test-Mount.ps1 is the only check that mounts drives. It needs WinFsp, serves sample files from a temporary folder and uses free letters from Q. It does not read your installed drives or configuration.
 
 For a release, update `version.txt` and download links, review the changes and wait for the build on `main` to pass. Push the matching `vX.Y.Z` tag or run **Windows x64** on `main` with **Publish** enabled. Use only one method per version. The release job uploads the two installers, the update ZIP and SHA256SUMS.txt. The updater looks for `NAS-Hopper-X.Y.Z-win-x64.zip` on the latest stable release. Never package a working installation. See the [Code signing policy](../CODE_SIGNING.md).
 

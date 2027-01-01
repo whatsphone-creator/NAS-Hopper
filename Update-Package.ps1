@@ -5,8 +5,13 @@
 )
 $ErrorActionPreference='Stop'
 $apiRoot='https://api.github.com/repos/whatsphone-creator/NAS-Hopper/releases/'
-# Keep the 16-file contract understood by previously installed updaters.
+# Version 1.0.0 installs a package only if it holds exactly these 16 files. Keep the list while that version is in use.
 $packageFiles=@('RcloneDrives.ps1','Launch.ps1','Launch-AutoMount.ps1','DrivesV2.Core.ps1','DrivesV2.Worker.ps1','DrivesV2.Ui.ps1','Locales.ps1','Settings.ps1','Updates.ps1','Update-Package.ps1','DrivesV2.Check.ps1','DrivesV2.dll','RcloneDrivesLauncher.exe','RcloneTaskbar.dll','NASHopper.ico','version.txt')
+# Later versions accept added or retired files. The name rule keeps settings, sessions, logs and rclone out of reach.
+$requiredFiles=@('RcloneDrives.ps1','RcloneDrivesLauncher.exe','Update-Package.ps1','version.txt')
+function Test-PackageName([string]$name){
+    return ($name -cmatch '^[A-Za-z][A-Za-z0-9.-]{0,63}\.(ps1|dll|exe|ico|txt)\z' -and $name -ne 'rclone.exe')
+}
 function Read-Limited($stream,[int]$limit){
     $buf=[byte[]]::new(32768)
     $out=[IO.MemoryStream]::new()
@@ -54,37 +59,50 @@ function Test-Archive([byte[]]$data,[string]$hash,[string]$expected){
     $zip=[IO.Compression.ZipArchive]::new([IO.MemoryStream]::new($data),[IO.Compression.ZipArchiveMode]::Read)
     $content=@{}
     try{
-        if($zip.Entries.Count -ne $packageFiles.Count){throw 'Wrong file count'}
+        if($zip.Entries.Count -gt 64){throw 'Wrong file count'}
         foreach($e in $zip.Entries){
             $name=$e.FullName
-            if($name -cnotin $packageFiles -or $content.ContainsKey($name) -or $e.Length -lt 1 -or $e.Length -gt 2097152){throw 'Unexpected archive entry'}
+            if(-not (Test-PackageName $name) -or $content.ContainsKey($name) -or $e.Length -lt 1 -or $e.Length -gt 2097152){throw 'Unexpected archive entry'}
             $stream=$e.Open()
             try{$content[$name]=Read-Limited $stream 2097152}finally{$stream.Dispose()}
             if($content[$name].Length -ne $e.Length){throw 'Incomplete archive'}
         }
+        foreach($name in $requiredFiles){if(-not $content.ContainsKey($name)){throw 'Missing package file'}}
         if([Text.Encoding]::UTF8.GetString($content['version.txt']).Trim() -cne $expected){throw 'Wrong version'}
     }finally{$zip.Dispose()}
     return $content
 }
+function Restore-PackageFiles($names,$folder,$backup){
+    foreach($n in $names){
+        $saved=Join-Path $backup $n
+        $dest=Join-Path $folder $n
+        # A file without a saved copy was added by this update.
+        if([IO.File]::Exists($saved)){[IO.File]::Copy($saved,$dest,$true)}else{[IO.File]::Delete($dest)}
+    }
+}
 function Install-PackageFiles($files,$folder,$backup){
     if([IO.Directory]::Exists($backup)){throw 'Backup already exists'}
     [void][IO.Directory]::CreateDirectory($backup)
-    foreach($n in $packageFiles){
+    # Replace the version last, so an interrupted update is offered again.
+    $names=@($files.Keys|Where-Object {$_ -ne 'version.txt'}|Sort-Object)+'version.txt'
+    foreach($n in $names){
         $dest=Join-Path $folder $n
+        if([IO.Directory]::Exists($dest)){throw 'Unexpected directory'}
+        if(-not [IO.File]::Exists($dest)){continue}
         if(([IO.File]::GetAttributes($dest) -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Unexpected link'}
         [IO.File]::Copy($dest,(Join-Path $backup $n))
     }
     $done=@()
     try{
-        foreach($n in $packageFiles){
+        foreach($n in $names){
             $dest=Join-Path $folder $n
             $tmp=Join-Path $backup ($n+'.new')
             [IO.File]::WriteAllBytes($tmp,$files[$n])
-            [IO.File]::Replace($tmp,$dest,[NullString]::Value)
+            if([IO.File]::Exists($dest)){[IO.File]::Replace($tmp,$dest,[NullString]::Value)}else{[IO.File]::Move($tmp,$dest)}
             $done+=$n
         }
     }catch{
-        foreach($n in $done){[IO.File]::Copy((Join-Path $backup $n),(Join-Path $folder $n),$true)}
+        Restore-PackageFiles $done $folder $backup
         throw
     }
 }
@@ -132,7 +150,7 @@ try{
     if(-not $child.WaitForExit(60000)){$child.Kill();$child.WaitForExit();throw 'Startup check timed out'}
     if($child.ExitCode -ne 0){throw 'Startup check failed'}
 }catch{
-    if($applied){foreach($n in $packageFiles){[IO.File]::Copy((Join-Path $backup $n),(Join-Path $PSScriptRoot $n),$true)}}
+    if($applied){Restore-PackageFiles @($files.Keys) $PSScriptRoot $backup}
     $reason=if($applied){'Restored'}else{'NotApplied'}
     [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'update-failed.log'),$reason)
 }finally{

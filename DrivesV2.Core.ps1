@@ -13,12 +13,41 @@ function Get-CacheVolume {
     $dir=if($env:RCLONE_CACHE_DIR){$env:RCLONE_CACHE_DIR}else{$env:LOCALAPPDATA}
     [IO.DriveInfo]::new([IO.Path]::GetPathRoot([IO.Path]::GetFullPath($dir)))
 }
+# Mounts use the log rotation flags added in rclone 1.71. Older versions exit before they can write a log.
+# A build without version details is not rejected.
+function Test-RcloneVersion([string]$Path=$script:RcloneExe){
+    if(-not [IO.File]::Exists($Path)){return $true}
+    $info=[Diagnostics.FileVersionInfo]::GetVersionInfo($Path)
+    return ($info.FileMajorPart -eq 0 -or [version]::new($info.FileMajorPart,$info.FileMinorPart) -ge [version]'1.71')
+}
+# Explorer shows the volume name. rclone cuts it at 32 bytes, which can split a Chinese character,
+# so shorten it here and leave room for a drive letter.
+function Get-VolumeLabel($D){
+    if($D.volname){return [string]$D.volname}
+    $text=([string]$D.name -replace '[\x00-\x1F\x7F\\/:*?"<>|,]',' ' -replace '\s+',' ').Trim(' .')
+    $label=''
+    $parts=[Globalization.StringInfo]::GetTextElementEnumerator($text)
+    while($parts.MoveNext()){
+        if([Text.Encoding]::UTF8.GetByteCount($label+$parts.Current) -gt 30){break}
+        $label+=$parts.Current
+    }
+    return $label.Trim(' .')
+}
+function Get-VolumeName($D){
+    $label=Get-VolumeLabel $D
+    if(-not $label -or $D.volname){return $label}
+    # Network drives need different names.
+    $same=@(Read-DriveConfig|Where-Object {$_.letter -ne $D.letter -and (Get-VolumeLabel $_) -eq $label})
+    if($same.Count){$label+=' '+$D.letter.Substring(0,1)}
+    return $label
+}
 function Get-MountArgLine {
     param($D,$Budget=$null)
     if($D.letter -cnotmatch '^[D-Z]:\z' -or $D.remote -match '(^-|"|[\x00-\x1F])' -or $D.volname -match '["\x00-\x1F]'){throw 'Invalid mount settings'}
     $a=@('mount',$D.remote,$D.letter)
     if($D.networkMode){$a+='--network-mode'}
-    if($D.volname){$a+=@('--volname',$D.volname)}
+    $volume=Get-VolumeName $D
+    if($volume){$a+=@('--volname',$volume)}
     if($D.cacheMode){
         if($D.cacheMode -notin @('off','minimal','writes','full')){throw 'Invalid cache mode'}
         $a+=@('--vfs-cache-mode',$D.cacheMode)
@@ -118,6 +147,10 @@ function Request-SafeStop($D,[int]$ProcessID){
         try{[void][RcloneDrives.V2]::Request($script:Root,$D.letter,$ProcessID,'core/quit')}catch{}
         return $pr.WaitForExit(4000)
     }catch{return $false}
+}
+# Drop cached folder listings so files added elsewhere appear. Pending uploads and open files are kept.
+function Clear-Listing($D,[int]$ProcessID){
+    [void][RcloneDrives.V2]::Request($script:Root,$D.letter,$ProcessID,'vfs/forget')
 }
 function Start-ManagedMount($D,[hashtable]$Urls,$UseLan=$null){
     if((Find-MountProcess -Letter $D.letter).Count -gt 0){return}

@@ -101,7 +101,7 @@ namespace RcloneDrives {
     }
   }
   public static string Request(string root,string letter,int pid,string method){
-    if(method!="core/stats" && method!="vfs/stats" && method!="core/pid" && method!="core/quit") throw new ArgumentException();
+    if(method!="core/stats" && method!="vfs/stats" && method!="core/pid" && method!="core/quit" && method!="vfs/forget") throw new ArgumentException();
     string[] s=ReadTicket(root,letter,pid);
     var req=(HttpWebRequest)WebRequest.Create("http://127.0.0.1:"+int.Parse(s[2])+"/"+method);
     req.Method="POST"; req.Proxy=null;req.AllowAutoRedirect=false;req.Timeout=1400; req.ReadWriteTimeout=1400;
