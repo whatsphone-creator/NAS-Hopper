@@ -1,8 +1,11 @@
 # Temporary. Clicks through the real setup EXE on a disposable CI runner.
 $ErrorActionPreference='Stop'
+function Emit($f){"IMG $([IO.Path]::GetFileName($f))";$b=[Convert]::ToBase64String([IO.File]::ReadAllBytes($f));for($i=0;$i -lt $b.Length;$i+=4000){'B64 '+$b.Substring($i,[math]::Min(4000,$b.Length-$i))}}
+trap{Get-ChildItem $out\*.jpg|%{Emit $_.FullName};break}
+Get-ChildItem "$env:RUNNER_TEMP\setup-window\*.png"|%{Emit $_.FullName}
 $out=(New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\e2e").FullName
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,System.Drawing
-function Shot($n){$b=[Windows.Forms.SystemInformation]::VirtualScreen;$p=[Drawing.Bitmap]::new($b.Width,$b.Height);$g=[Drawing.Graphics]::FromImage($p);$g.CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size);$p.Save("$out\$n.png");$g.Dispose();$p.Dispose()}
+function Shot($n){$b=[Windows.Forms.SystemInformation]::VirtualScreen;$p=[Drawing.Bitmap]::new($b.Width,$b.Height);$g=[Drawing.Graphics]::FromImage($p);$g.CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size);$p.Save("$out\$n.jpg",[Drawing.Imaging.ImageFormat]::Jpeg);$g.Dispose();$p.Dispose()}
 $wg="$env:LOCALAPPDATA\Microsoft\WindowsApps\winget.exe"
 "winget present: $([IO.File]::Exists($wg))"; if([IO.File]::Exists($wg)){& $wg --version}
 "before: fsp=$([bool](Get-Service WinFsp.Launcher -EA SilentlyContinue)) admin=$(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators'))"
@@ -17,8 +20,7 @@ Shot 1-open
 $clicks=0
 function Dump{$w.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition)|%{$_.Current.Name}|?{$_}}
 Dump
-$go=$w.FindFirst('Descendants',[Windows.Automation.PropertyCondition]::new($ae::NameProperty,'Install'))
-$go.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();$clicks++
+Start-Sleep 1;[Windows.Forms.SendKeys]::SendWait('{ENTER}');$clicks++
 $t=[Diagnostics.Stopwatch]::StartNew();$n=0
 while(-not $p.WaitForExit(5000)){
     "--- $([int]$t.Elapsed.TotalSeconds)s";try{Dump|Select-Object -Last 8}catch{'(window gone)'}
@@ -36,3 +38,8 @@ Start-Sleep 3;Shot 3-app
 if(-not $m){throw 'app did not open'}
 'PASS one click from setup window to running app'
 Get-CimInstance Win32_Process -Filter "Name='powershell.exe'"|?{$_.CommandLine -like '*NAS Hopper*'}|%{Stop-Process -Id $_.ProcessId -Force}
+
+$link="$env:LOCALAPPDATA\Microsoft\WinGet\Links\rclone.exe","$env:ProgramFiles\WinGet\Links\rclone.exe"|?{Test-Path $_}
+"links: $link"; $link|%{Remove-Item $_ -Force}
+"without link:"; .\Install.ps1 -CheckOnly | Out-String
+Get-ChildItem $out\*.jpg|%{Emit $_.FullName}
